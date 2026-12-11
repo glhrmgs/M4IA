@@ -60,8 +60,8 @@ def is_fp32_network(input_types) -> bool:
     integer network, and the clusters have no integer kernels for it.
     """
     for ptr in input_types.values():
-        referenced = getattr(ptr, "referencedType", None)
-        if getattr(referenced, "typeName", None) != "float32_t":
+        referenced = getattr(ptr, "referenced_type", None)
+        if getattr(referenced, "type_name", None) != "float32_t":
             return False
     return bool(input_types)
 
@@ -168,7 +168,7 @@ def main():
     decided = {}
 
     def engine_of_node(name):
-        layer = deployer.layerBinding.get(name) if deployer.layerBinding else None
+        layer = deployer.layer_binding.get(name) if deployer.layer_binding else None
         if layer is None:
             return "HES_ENGINE_CVA6", "?"
         engine = layer.node.attrs.get("engine", "cva6")

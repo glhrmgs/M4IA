@@ -68,9 +68,9 @@ class HeteroProgressPass(CodeTransformationPass):
         engine, op = self.engine_of_node(name)
         # The node name goes in as a literal so the beacon says what ran, not
         # just where in the schedule it was.
-        executionBlock.addLeft(
+        executionBlock.add_left(
             NodeTemplate(f'uint32_t hes_t_{idx} = hes_node_begin({idx}, "{op}", {engine});\n'), {})
-        executionBlock.addRight(
+        executionBlock.add_right(
             NodeTemplate(f'hes_node_end({idx}, "{op}", {engine}, hes_t_{idx});\n'), {})
         return ctxt, executionBlock
 
@@ -92,5 +92,4 @@ def instrument(mapping: dict, progress_pass: CodeTransformationPass) -> None:
         for mapper in getattr(layer, "maps", []):
             for binding in getattr(mapper, "bindings", []):
                 existing = binding.code_transformer
-                binding.codeTransformer = CodeTransformation(
-                    [progress_pass, *existing.passes])
+                binding.code_transformer = CodeTransformation([progress_pass, *existing.passes])

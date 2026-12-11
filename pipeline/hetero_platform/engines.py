@@ -136,8 +136,18 @@ class Cva6HostEngine(DeploymentEngine):
         super().__init__(name, Mapping if Mapping is not None else generic_mapping,
                          "", includeList)
 
-    def canExecute(self, node: gs.Node) -> bool:
-        return node.op in self.Mapping
+    def can_execute(self, node: gs.Node) -> bool:
+        return node.op in self.mapping
+
+    canExecute = can_execute
+
+def _conv_fits_cluster_kernel(node: gs.Node) -> bool:
+    """O kernel de Conv do cluster é o denso 3x3: sem group != 1 e sem 1x1."""
+    if node.op != "Conv":
+        return True
+    group = node.attrs.get("group", 1)
+    kernel = list(node.attrs.get("kernel_shape", []))
+    return group == 1 and kernel == [3, 3]
 
 
 class ClusterEngine(DeploymentEngine):
@@ -152,15 +162,19 @@ class ClusterEngine(DeploymentEngine):
         # kernels, so they must not claim a node they cannot run.
         self.enabled = enabled
 
-    def canExecute(self, node: gs.Node) -> bool:
+    def can_execute(self, node: gs.Node) -> bool:
         if not self.enabled:
             return False
-        if node.op not in self.Mapping:
+        if node.op not in self.mapping:
+            return False
+        if not _conv_fits_cluster_kernel(node):
             return False
         if not _all_fp32(node):
             return False
         size = working_set_bytes(node)
         return size is not None and size <= self.tcdm_budget
+
+    canExecute = can_execute
 
 
 class SnitchClusterEngine(ClusterEngine):
