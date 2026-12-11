@@ -20,7 +20,7 @@ untouched.
 from typing import Tuple
 
 from Deeploy.DeeployTypes import CodeGenVerbosity, CodeTransformation, CodeTransformationPass, ExecutionBlock, \
-    NetworkContext, NodeTemplate, _NoVerbosity
+    NetworkContext, NodeTemplate, _no_verbosity
 
 
 # Deeploy copies bindings, and a copy of the pass would carry a copy of any
@@ -55,7 +55,7 @@ class HeteroProgressPass(CodeTransformationPass):
               ctxt: NetworkContext,
               executionBlock: ExecutionBlock,
               name: str,
-              verbose: CodeGenVerbosity = _NoVerbosity) -> Tuple[NetworkContext, ExecutionBlock]:
+              verbose: CodeGenVerbosity = _no_verbosity) -> Tuple[NetworkContext, ExecutionBlock]:
         # The same block can be handed to the transformation more than once;
         # wrapping it twice would nest two beacons around one kernel call and
         # report the node as having run twice.
@@ -91,6 +91,6 @@ def instrument(mapping: dict, progress_pass: CodeTransformationPass) -> None:
     for layer in mapping.values():
         for mapper in getattr(layer, "maps", []):
             for binding in getattr(mapper, "bindings", []):
-                existing = binding.codeTransformer
+                existing = binding.code_transformer
                 binding.codeTransformer = CodeTransformation(
                     [progress_pass, *existing.passes])

@@ -33,13 +33,13 @@ from pathlib import Path
 import numpy as np
 import onnx_graphsurgeon as gs
 
-from Deeploy.AbstractDataTypes import PointerClass
+from Deeploy.AbstractDataTypes import pointer_class
 from Deeploy.CommonExtensions.DataTypes import float32_t
 from Deeploy.DeeployTypes import DeploymentEngine, NodeBinding, NodeMapper
-from Deeploy.Targets.Generic.Bindings import BasicTransformer
+from Deeploy.Targets.Generic.Bindings import basic_transformer
 from Deeploy.Targets.Generic.Layers import ConvLayer, GEMMLayer
 from Deeploy.Targets.Generic.Parsers import GenericConv2DParser, GenericGEMMParser, MatMulParser
-from Deeploy.Targets.Generic.Platform import GenericMapping
+from Deeploy.Targets.Generic.Platform import generic_mapping
 from Deeploy.Targets.Generic.TypeCheckers import ConvChecker, GEMMChecker, MatMulChecker
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "targets"))
@@ -50,7 +50,7 @@ from . import templates  # noqa: E402
 # What the host needs on top of the Deeploy runtime.
 HOST_INCLUDES = ["DeeployBasicMath.h", "hes_host.h"]
 
-_FP32 = PointerClass(float32_t)
+_FP32 = pointer_class(float32_t)
 
 # Bytes of a cluster's TCDM a job may use for its operands. The scratchpad also
 # holds the cluster's own data, its per-core stacks and the mailbox, so this is
@@ -78,7 +78,7 @@ TCDM_BUDGET = tcdm_budget(system.SNITCH_CLUSTER)
 
 
 def _bindings(checker, template):
-    return [NodeBinding(checker, template, BasicTransformer)]
+    return [NodeBinding(checker, template, basic_transformer)]
 
 
 def _cluster_mapping(engine_macro: str):
@@ -133,7 +133,7 @@ class Cva6HostEngine(DeploymentEngine):
 
     def __init__(self, name: str = "cva6", Mapping = None,
                  includeList = HOST_INCLUDES) -> None:
-        super().__init__(name, Mapping if Mapping is not None else GenericMapping,
+        super().__init__(name, Mapping if Mapping is not None else generic_mapping,
                          "", includeList)
 
     def canExecute(self, node: gs.Node) -> bool:
